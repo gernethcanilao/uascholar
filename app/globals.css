@@ -1,46 +1,57 @@
 /* Global design tokens and base element styles.
    Page- and component-specific styles live in their own *.module.css files. */
 :root {
-  /* Brand */
-  --color-primary: #0b3d91;
-  --color-primary-dark: #072a66;
-  --color-primary-darker: #051c45;
-  --color-primary-light: #eaf0fc;
-  --color-primary-soft: #d4e0f8;
-  --color-accent: #f2b705;
-  --color-accent-dark: #c99500;
-  --color-accent-light: #fff6d6;
+  /* Brand: navy (primary) and gold (accent) */
+  --color-primary: #14306a;
+  --color-primary-dark: #0e2452;
+  --color-primary-darker: #08173a;
+  --color-primary-light: #eef2f9;
+  --color-primary-soft: #d6dfef;
+  --color-accent: #c9a23a;
+  --color-accent-hover: #d6b350;
+  --color-accent-dark: #8a6a1a;
+  --color-accent-light: #faf4e3;
 
-  /* Neutrals */
-  --color-bg: #f5f7fb;
+  /* Neutrals: white / off-white backgrounds, light gray secondary elements */
+  --color-bg: #f7f6f2;
   --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-text: #0f172a;
-  --color-text-soft: #334155;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --color-surface-muted: #f9f9f7;
+  --color-text: #101c33;
+  --color-text-soft: #3b465a;
+  --color-muted: #667085;
+  --color-border: #e7e5df;
+  --color-border-strong: #d4d1c9;
+  --color-gray-light: #eff0f2;
 
   /* Status */
   --color-success: #15803d;
-  --color-success-bg: #dcfce7;
-  --color-danger: #b91c1c;
-  --color-danger-bg: #fee2e2;
-  --color-warning: #a16207;
-  --color-warning-bg: #fef9c3;
+  --color-success-bg: #e3f5e9;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-warning: #93650b;
+  --color-warning-bg: #fcf3d9;
 
   /* Shape & depth */
   --radius-sm: 8px;
   --radius: 14px;
   --radius-lg: 20px;
-  --shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 8px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 20px 50px rgba(7, 42, 102, 0.18);
-  --ring: 0 0 0 3px rgba(11, 61, 145, 0.25);
+  --shadow: 0 0 0 1px rgba(16, 28, 51, 0.05), 0 1px 2px rgba(16, 28, 51, 0.04), 0 3px 10px rgba(16, 28, 51, 0.04);
+  --shadow-md: 0 0 0 1px rgba(16, 28, 51, 0.05), 0 6px 16px rgba(16, 28, 51, 0.07), 0 16px 36px rgba(16, 28, 51, 0.06);
+  --shadow-lg: 0 0 0 1px rgba(16, 28, 51, 0.04), 0 24px 60px rgba(8, 23, 58, 0.2);
+  --shadow-button: 0 1px 2px rgba(8, 23, 58, 0.18), 0 4px 12px rgba(20, 48, 106, 0.18);
+  --shadow-gold: 0 1px 2px rgba(138, 106, 26, 0.2), 0 4px 14px rgba(201, 162, 58, 0.3);
+  --ring: 0 0 0 3px rgba(20, 48, 106, 0.2);
 
   --font: var(--font-sans, 'Segoe UI'), system-ui, -apple-system, Roboto, Arial, sans-serif;
-  --nav-height: 68px;
-  --transition: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  --font-display: var(--font-serif, Georgia), 'Times New Roman', serif;
+  --nav-height: 72px;
+  --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Navy hero band shared by the home, browse, detail and auth pages */
+  --hero-bg:
+    radial-gradient(ellipse 70% 90% at 90% -10%, rgba(201, 162, 58, 0.2) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 0% 110%, rgba(64, 104, 186, 0.25) 0%, transparent 65%),
+    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 55%, var(--color-primary-darker) 100%);
 }
 
 *,
@@ -106,13 +117,17 @@ h3,
 h4 {
   line-height: 1.2;
   margin: 0 0 0.5rem;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   font-weight: 700;
   color: var(--color-text);
 }
 
-h1 {
-  letter-spacing: -0.03em;
+/* Elegant serif for page and section titles */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -141,23 +156,25 @@ svg {
 label {
   display: block;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--color-text-soft);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
 }
 
 input,
 select,
 textarea {
   width: 100%;
-  padding: 0.65rem 0.85rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.9rem;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   font: inherit;
   font-size: 0.95rem;
   background: var(--color-surface);
   color: inherit;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  box-shadow: inset 0 1px 2px rgba(16, 28, 51, 0.03);
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
 /* Field with a validation error (see components/FormField) */
@@ -165,17 +182,18 @@ input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
   border-color: var(--color-danger);
+  background: #fffafa;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #94a3b8;
+  color: #9aa1ad;
 }
 
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: #94a3b8;
+  border-color: #b5b1a7;
 }
 
 input:focus,
@@ -205,13 +223,15 @@ select {
 
 textarea {
   resize: vertical;
-  min-height: 6rem;
+  min-height: 6.5rem;
+  line-height: 1.55;
 }
 
 input[type='checkbox'],
 input[type='radio'] {
   width: 1.05rem;
   height: 1.05rem;
+  min-height: 0;
   padding: 0;
   accent-color: var(--color-primary);
   box-shadow: none;
@@ -221,18 +241,25 @@ input[type='file'] {
   padding: 0.5rem;
   background: var(--color-surface-muted);
   border-style: dashed;
+  cursor: pointer;
 }
 
 input[type='file']::file-selector-button {
   margin-right: 0.75rem;
   padding: 0.4rem 0.9rem;
   border: none;
-  border-radius: 6px;
-  background: var(--color-primary-light);
-  color: var(--color-primary);
+  border-radius: 7px;
+  background: var(--color-primary);
+  color: #fff;
   font: inherit;
+  font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background var(--transition);
+}
+
+input[type='file']:hover::file-selector-button {
+  background: var(--color-primary-dark);
 }
 
 button {
@@ -250,7 +277,7 @@ table {
 th,
 td {
   text-align: left;
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1.15rem;
   border-bottom: 1px solid var(--color-border);
   font-size: 0.92rem;
   vertical-align: middle;
@@ -258,11 +285,12 @@ td {
 
 th {
   background: var(--color-surface-muted);
-  font-weight: 600;
-  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-border-strong);
+  font-weight: 700;
+  color: var(--color-primary);
   text-transform: uppercase;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
   white-space: nowrap;
 }
 
@@ -279,7 +307,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--color-accent-light);
 }
 
 tbody tr:last-child td {

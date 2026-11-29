@@ -18,26 +18,33 @@
   align-items: flex-start;
   gap: 0.75rem;
   margin: 0;
-  padding: 0.8rem 1rem;
+  padding: 0.9rem 1.1rem;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.item:hover {
+  border-color: var(--color-primary-soft);
+  background: var(--color-surface-muted);
 }
 
 .item input {
   margin-top: 0.3rem;
 }
 
-.done {
+.done,
+.done:hover {
   background: var(--color-success-bg);
   border-color: var(--color-success);
 }
 
 .documents {
-  padding: 1rem;
-  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  border-left: 3px solid var(--color-primary);
   background: var(--color-primary-light);
   font-size: 0.92rem;
 }
@@ -62,23 +69,28 @@
 
 .proceed,
 .locked {
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
+  padding: 0.65rem 1.3rem;
+  border-radius: 10px;
   font-weight: 600;
+  font-size: 0.93rem;
 }
 
 .proceed {
   background: var(--color-primary);
   color: #fff;
+  box-shadow: var(--shadow-button);
+  transition: background var(--transition), transform var(--transition);
 }
 
 .proceed:hover {
   background: var(--color-primary-dark);
+  color: #fff;
   text-decoration: none;
+  transform: translateY(-1px);
 }
 
 .locked {
-  background: #e5e7eb;
-  color: #9ca3af;
+  background: var(--color-gray-light);
+  color: #9aa1ad;
   cursor: not-allowed;
 }

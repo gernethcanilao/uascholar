@@ -26,6 +26,7 @@
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
   background: var(--color-accent);
+  color: var(--color-primary-darker);
   font-size: 0.7rem;
   font-weight: 700;
 }

@@ -1,19 +1,21 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 1.15rem;
+  margin-bottom: 1.75rem;
 }
 
 .notice {
-  padding: 0.75rem 1rem;
+  padding: 0.9rem 1.15rem;
   margin: 0 0 1.5rem;
-  border-radius: var(--radius);
-  background: var(--color-primary-light);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-accent-light);
+  color: var(--color-text-soft);
 }
 
 .panel {
-  padding: 1.25rem;
+  padding: 1.5rem 1.6rem;
   background: var(--color-surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -21,6 +23,9 @@
 }
 
 .panel h2 {
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  color: var(--color-primary-darker);
   margin-bottom: 1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--color-border);
 }

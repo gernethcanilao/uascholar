@@ -6,15 +6,17 @@
 }
 
 .card {
-  padding: 1.5rem;
+  padding: 1.75rem;
   background: var(--color-surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
 
 .card h2 {
-  font-size: 1.1rem;
-  color: var(--color-primary);
+  font-size: 1.25rem;
+  color: var(--color-primary-darker);
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 

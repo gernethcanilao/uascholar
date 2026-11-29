@@ -5,9 +5,9 @@
 }
 
 .heading {
-  font-size: 1.1rem;
-  color: var(--color-primary);
-  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  color: var(--color-primary-darker);
+  margin-bottom: 0.9rem;
 }
 
 @media (max-width: 1000px) {

@@ -3,26 +3,41 @@
   justify-content: space-between;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
-  padding-bottom: 1.25rem;
+  gap: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.35rem;
   border-bottom: 1px solid var(--color-border);
 }
 
 .title {
-  margin-bottom: 0.3rem;
-  font-size: clamp(1.5rem, 2.5vw, 1.85rem);
-  color: var(--color-text);
+  position: relative;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.65rem;
+  font-size: clamp(1.65rem, 2.8vw, 2.1rem);
+  color: var(--color-primary-darker);
+}
+
+/* Short gold rule under the page title */
+.title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2.5rem;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--color-accent);
 }
 
 .description {
   max-width: 640px;
   margin: 0;
   color: var(--color-muted);
+  line-height: 1.65;
 }
 
 .actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
 }

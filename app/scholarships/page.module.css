@@ -1,30 +1,30 @@
 .hero {
-  padding: 3rem 0 3.25rem;
-  background:
-    radial-gradient(ellipse 60% 80% at 90% 0%, rgba(242, 183, 5, 0.14) 0%, transparent 60%),
-    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-darker) 100%);
+  padding: 3.75rem 0 4rem;
+  background: var(--hero-bg);
+  border-bottom: 3px solid var(--color-accent);
   color: #fff;
 }
 
 .title {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.6rem;
   color: #fff;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 800;
+  font-size: clamp(2.2rem, 4.5vw, 3.1rem);
 }
 
 .subtitle {
   margin: 0;
   color: rgba(255, 255, 255, 0.75);
-  font-size: 1.05rem;
+  max-width: 640px;
+  font-size: 1.08rem;
+  line-height: 1.7;
 }
 
 .page {
-  margin-top: 2rem;
+  margin-top: 2.75rem;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.5rem;
 }

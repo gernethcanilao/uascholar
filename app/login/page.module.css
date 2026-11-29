@@ -3,7 +3,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 4rem 1.25rem 2rem;
+  padding: 4.5rem 1.25rem 5rem;
   overflow: hidden;
   isolation: isolate;
 }
@@ -13,20 +13,30 @@
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 260px;
-  background:
-    radial-gradient(ellipse 60% 100% at 85% 0%, rgba(242, 183, 5, 0.16) 0%, transparent 60%),
-    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-darker) 100%);
+  height: 300px;
+  background: var(--hero-bg);
+  border-bottom: 3px solid var(--color-accent);
   z-index: -1;
 }
 
 .card {
   width: 100%;
   max-width: 440px;
-  padding: 2.5rem;
+  position: relative;
+  padding: 2.75rem 2.5rem 2.5rem;
+  overflow: hidden;
   background: var(--color-surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
+}
+
+/* Navy and gold band across the top of the card */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary) 50%, var(--color-accent) 50%);
 }
 
 .logo {
@@ -35,16 +45,17 @@
   height: 72px;
   margin-bottom: 1.5rem;
   object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(8, 23, 58, 0.15));
 }
 
 .title {
-  margin-bottom: 0.4rem;
-  font-size: 1.75rem;
-  color: var(--color-text);
+  margin-bottom: 0.45rem;
+  font-size: 2rem;
+  color: var(--color-primary-darker);
 }
 
 .subtitle {
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.9rem;
   color: var(--color-muted);
 }
 
@@ -52,6 +63,7 @@
   margin: 0 0 1.25rem;
   padding: 0.7rem 1rem;
   border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-danger);
   background: var(--color-danger-bg);
   color: var(--color-danger);
   font-size: 0.92rem;
@@ -59,8 +71,8 @@
 
 
 .footer {
-  margin: 1.75rem 0 0;
-  padding-top: 1.25rem;
+  margin: 2rem 0 0;
+  padding-top: 1.4rem;
   border-top: 1px solid var(--color-border);
   text-align: center;
   font-size: 0.92rem;

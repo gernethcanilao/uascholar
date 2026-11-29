@@ -17,8 +17,9 @@
 
 .hint {
   margin: 0;
-  padding: 0.5rem 0.8rem;
-  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-primary);
   background: var(--color-primary-light);
   font-size: 0.85rem;
 }

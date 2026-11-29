@@ -6,14 +6,23 @@
 }
 
 .button {
-  padding: 0.6rem 1.3rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.35rem;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--color-primary);
   color: #fff;
   font: inherit;
+  font-size: 0.93rem;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: var(--shadow-button);
+  transition: background var(--transition), transform var(--transition);
+}
+
+.button:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-1px);
 }
 
 .tableWrapper {
