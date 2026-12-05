@@ -1,0 +1,170 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.filters > div {
+  min-width: 220px;
+}
+
+.filterActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0 !important;
+}
+
+.filterButton {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.35rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-button);
+  transition: background var(--transition), transform var(--transition);
+}
+
+.filterButton:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-1px);
+}
+
+.count {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.table td {
+  vertical-align: top;
+}
+
+.when {
+  white-space: nowrap;
+}
+
+.actor {
+  display: block;
+  font-weight: 600;
+}
+
+.email {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.action {
+  display: inline-block;
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.added {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.edited {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.removed {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.value {
+  min-width: 220px;
+  max-width: 360px;
+}
+
+.text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--color-muted);
+}
+
+.valueList {
+  margin: 0;
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Item that is not on the other side (added or removed by this change) */
+.changed {
+  background: var(--color-warning-bg);
+  border-radius: 4px;
+}
+
+.requirement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  white-space: pre-line;
+}
+
+.tag {
+  width: fit-content;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-gray-light);
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.snapshot {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.snapshot dt {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.snapshot dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  font-weight: 600;
+}

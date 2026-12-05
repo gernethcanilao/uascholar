@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentUser } from '@/lib/auth';
+import { STATUS_COLUMNS } from '@/lib/scholarship-status';
 import ScholarshipCard from '@/components/ScholarshipCard/ScholarshipCard';
 import EmptyState from '@/components/EmptyState/EmptyState';
 import styles from './page.module.css';
@@ -15,7 +16,7 @@ export default async function ScholarshipsPage() {
   const supabase = await createClient();
   const { data: scholarships } = await supabase
     .from('scholarships')
-    .select('id, slug, name, category, summary')
+    .select(`id, slug, name, category, summary, ${STATUS_COLUMNS}`)
     .eq('is_active', true)
     .order('name');
 
@@ -24,7 +25,7 @@ export default async function ScholarshipsPage() {
       <section className={styles.hero}>
         <div className="container">
           <h1 className={styles.title}>Browse Scholarships</h1>
-          <p className={styles.subtitle}>View the scholarships and grants currently open at the University of the Assumption.</p>
+          <p className={styles.subtitle}>View the scholarships and grants offered at the University of the Assumption, with their current application status.</p>
         </div>
       </section>
 

@@ -15,7 +15,11 @@ const ADMIN_LINKS = [
   { href: '/admin/profile', label: 'My Account' },
 ];
 
-const SUPER_ADMIN_LINKS = [{ href: '/admin/accounts', label: 'Account Management' }];
+// General Admin (role super_admin) only.
+const SUPER_ADMIN_LINKS = [
+  { href: '/admin/accounts', label: 'Account Management' },
+  { href: '/admin/activity-log', label: 'Scholarship Activity Log' },
+];
 
 export default async function AdminLayout({ children }) {
   const { profile } = await requireAdmin();

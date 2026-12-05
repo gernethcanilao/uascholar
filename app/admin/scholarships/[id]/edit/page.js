@@ -5,6 +5,7 @@ import { isUuid } from '@/lib/validation';
 import { updateScholarship } from '../../actions';
 import PageHeader from '@/components/PageHeader/PageHeader';
 import ScholarshipForm from '@/components/ScholarshipForm/ScholarshipForm';
+import LinkButton from '@/components/LinkButton/LinkButton';
 import styles from './page.module.css';
 
 export const metadata = { title: 'Edit Scholarship | UA Scholar Admin' };
@@ -24,7 +25,11 @@ export default async function EditScholarshipPage({ params }) {
 
   return (
     <>
-      <PageHeader title="Edit Scholarship" description={scholarship.name} />
+      <PageHeader title="Edit Scholarship" description={scholarship.name}>
+        <LinkButton href={`/admin/scholarships/${scholarship.id}/requirements`} variant="outline">Manage requirements</LinkButton>
+        <LinkButton href={`/admin/scholarships/${scholarship.id}/form`} variant="outline">Application form</LinkButton>
+        {scholarship.is_active && <LinkButton href={`/scholarships/${scholarship.slug}`} variant="outline">View page</LinkButton>}
+      </PageHeader>
       <div className={styles.card}>
         <ScholarshipForm action={updateScholarship} scholarship={scholarship} submitLabel="Save changes" />
       </div>

@@ -62,8 +62,21 @@
 
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   margin-bottom: 0.1rem;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .category {

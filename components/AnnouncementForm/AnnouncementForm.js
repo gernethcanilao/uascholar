@@ -17,7 +17,7 @@ export default function AnnouncementForm({ isSuperAdmin = false, scholarships = 
   if (!isSuperAdmin && scholarships.length === 0) {
     return (
       <p className={styles.note}>
-        You are not assigned to a scholarship yet, so you cannot post announcements. Ask a super admin to assign one.
+        You are not assigned to a scholarship yet, so you cannot post announcements. Ask the General Admin to assign one.
       </p>
     );
   }

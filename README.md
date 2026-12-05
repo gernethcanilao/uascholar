@@ -36,12 +36,13 @@ Then set `AES_SECRET_KEY` in `.env.local` to a random string of at least 32 char
 npm run dev
 ```
 
-### 5. Create the first super admin
+### 5. Create the first General Admin
 Register normally, then run this in the Supabase SQL Editor (Dashboard > SQL Editor):
 ```sql
 update public.profiles set role = 'super_admin' where email = 'you@example.com';
 ```
-From then on, the super admin promotes other users and assigns scholarships under **Admin > Account Management**.
+(`super_admin` is the internal identifier of the **General Admin** role; the app always shows "General Admin".)
+From then on, the General Admin promotes other users and assigns scholarships under **Admin > Account Management**.
 
 ## Database (Prisma)
 
@@ -72,8 +73,38 @@ and `storage` schemas.
 | Role | Can do |
 |---|---|
 | `student` | Profile, eligibility check, apply, upload documents, track status, notifications |
-| `admin` (Scholarship Admin) | Review, approve or reject applications, see students, and edit **only the scholarships assigned to them** |
-| `super_admin` | Everything, plus add/remove scholarships, manage accounts, roles and assignments |
+| `admin` (Scholarship Admin) | Review, approve or reject applications, see students, and manage **only the scholarships assigned to them**: information, requirements, status and dates |
+| `super_admin` (shown as **General Admin**) | Everything, plus add/remove scholarships, manage accounts, roles and assignments, and view the **Scholarship Activity Log** |
+
+The role was renamed from "Super Admin" to "General Admin" in the interface only. The database value
+`super_admin` is unchanged because RLS policies, triggers and existing accounts depend on it.
+
+## Scholarship management
+
+| Feature | Where | Stored in |
+|---|---|---|
+| Information, benefits, application process | Admin > Scholarships > **Edit scholarship** (also on the scholarship page) | `scholarships` |
+| Eligibility requirements and supporting documents (required / optional, with instructions) | **Manage requirements** | `scholarship_requirements` (one set per scholarship) |
+| Application form questions (short/long text, number, date, dropdown, multiple choice, checkboxes, file upload; required/optional, instructions, choices, order) | **Application form** | `application_questions` (one form per scholarship) |
+| Status, opening date, deadline | **Edit scholarship** > Status and dates | `scholarships.status_mode`, `opens_on`, `deadline` |
+| Activity log (view only) | Admin > **Scholarship Activity Log** (General Admin only) | `scholarship_activity_log` |
+
+- **Status**: *Automatic* shows Upcoming before the opening date, Open for Applications until the deadline,
+  then Closed (dates in Philippine time). Choosing Open, Upcoming, Closed or **Temporarily Unavailable**
+  fixes the status; the dates never override it. The same rule (`public.scholarship_status`) is used by the
+  `applications_insert` policy, so students cannot apply unless the scholarship is listed and open.
+- **Requirements** replaced the old `eligibility` / `required_documents` arrays, which were copied 1:1 and are
+  kept untouched as a backup (no longer read or written).
+- **Application forms**: the student form is generated from the scholarship's `application_questions`, then its
+  supporting documents. Answers are validated on the server against the current questions. Each new application
+  stores a copy of the questions with the answers (`form_data_encrypted`, `{ version: 2, answers: [...] }`), so
+  editing or removing a question never changes a submitted application. Older applications use the original
+  fixed fields (version 1) and are still displayed. Only administrators who can manage the scholarship
+  (`can_manage_scholarship`: its assigned Scholarship Admins and the General Admin) can change the form.
+- **Activity log** rows are written only by database triggers on `scholarships`, `scholarship_requirements` and `application_questions`
+  (who, when, which scholarship, what, previous and new value). There are no insert/update/delete privileges,
+  a trigger rejects any UPDATE, DELETE or TRUNCATE, and RLS lets only the General Admin read it.
+  There is no restore or rollback feature.
 
 ## AES encryption (`app/_lib/aes-encryption.js`)
 
@@ -113,7 +144,7 @@ Names, emails, statuses and scholarship listings stay plain so they can be liste
 ## Security summary
 - Row Level Security on every table. The database itself enforces "admins only see their assigned scholarships".
 - Column-level grants: students can't change their role, and admins can't edit a student's answers.
-- A trigger blocks role, status and email changes unless the user is a super admin.
+- A trigger blocks role, status and email changes unless the user is a General Admin.
 - Every page **and** Server Action checks the role on the server (`lib/auth.js`).
 - Uploads are checked for size (5 MB), MIME type **and** file signature, encrypted, stored in a private bucket,
   and downloaded only through `/api/documents/[id]` after an access check.

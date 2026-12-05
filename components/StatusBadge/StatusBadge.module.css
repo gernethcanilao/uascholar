@@ -36,3 +36,24 @@
   background: var(--color-danger-bg);
   color: var(--color-danger);
 }
+
+/* Scholarship application status */
+.open {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.upcoming {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.closed {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.unavailable {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}

@@ -17,6 +17,8 @@ datasource db {
   provider = "postgresql"
 }
 
+/// super_admin is shown as "General Admin" in the app (lib/constants.js ROLE_LABELS). The identifier is
+/// kept because RLS policies, triggers and existing accounts depend on it.
 enum UserRole {
   student
   admin
@@ -40,6 +42,46 @@ enum ScholarshipCategory {
   Athletic
 
   @@map("scholarship_category")
+}
+
+/// How a scholarship's application status is decided.
+/// auto = from opens_on / deadline (Upcoming -> Open -> Closed); the others are set by an administrator
+/// and are never changed automatically (unavailable = Temporarily Unavailable).
+enum ScholarshipStatusMode {
+  auto
+  open
+  upcoming
+  closed
+  unavailable
+
+  @@map("scholarship_status_mode")
+}
+
+enum RequirementKind {
+  /// Eligibility requirement the student confirms on the checklist
+  eligibility
+  /// Supporting document the student uploads with the application
+  document
+
+  @@map("requirement_kind")
+}
+
+/// Field types of a customizable application question.
+enum QuestionType {
+  short_text
+  long_text
+  number
+  date
+  /// one answer from a list (select box)
+  dropdown
+  /// one answer from a list (radio buttons)
+  multiple_choice
+  /// any number of answers from a list
+  checkboxes
+  /// PDF / PNG / JPG upload, stored encrypted in the documents table
+  file
+
+  @@map("question_type")
 }
 
 /// One row per Supabase Auth user (created by the on_auth_user_created trigger).
@@ -70,25 +112,106 @@ model Profile {
 }
 
 model Scholarship {
-  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug               String              @unique
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug               String                @unique
   name               String
   category           ScholarshipCategory
-  summary            String              @default("")
-  benefits           String[]            @default([])
-  eligibility        String[]            @default([])
-  applicationProcess String[]            @default([]) @map("application_process")
-  requiredDocuments  String[]            @default([]) @map("required_documents")
-  deadline           DateTime?           @db.Date
-  isActive           Boolean             @default(true) @map("is_active")
-  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  summary            String                @default("")
+  benefits           String[]              @default([])
+  /// LEGACY (no longer read or written): copied to scholarship_requirements by the
+  /// *_scholarship_management migration and kept only as a backup of the original values.
+  eligibility        String[]              @default([])
+  applicationProcess String[]              @default([]) @map("application_process")
+  /// LEGACY (no longer read or written): see eligibility.
+  requiredDocuments  String[]              @default([]) @map("required_documents")
+  /// First day applications are accepted (optional, used when statusMode = auto)
+  opensOn            DateTime?             @map("opens_on") @db.Date
+  /// Last day applications are accepted (optional, used when statusMode = auto)
+  deadline           DateTime?             @db.Date
+  statusMode         ScholarshipStatusMode @default(auto) @map("status_mode")
+  /// Listed for students (false = hidden; also used instead of deleting a scholarship that has applications)
+  isActive           Boolean               @default(true) @map("is_active")
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime              @default(now()) @map("updated_at") @db.Timestamptz(6)
 
   applications  Application[]
   assignments   AdminAssignment[]
   announcements Announcement[]
+  requirements  ScholarshipRequirement[]
+  questions     ApplicationQuestion[]
 
   @@map("scholarships")
+}
+
+/// Eligibility requirements and supporting documents, managed per scholarship by its administrators.
+model ScholarshipRequirement {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scholarshipId String          @map("scholarship_id") @db.Uuid
+  kind          RequirementKind
+  title         String
+  /// Extra instructions shown to students (optional)
+  details       String          @default("")
+  isRequired    Boolean         @default(true) @map("is_required")
+  sortOrder     Int             @default(0) @map("sort_order")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  scholarship Scholarship @relation(fields: [scholarshipId], references: [id], onDelete: Cascade, map: "scholarship_requirements_scholarship_id_fkey")
+
+  @@index([scholarshipId, kind, sortOrder])
+  @@map("scholarship_requirements")
+}
+
+/// Questions of a scholarship's application form, managed per scholarship by its administrators.
+/// Submitted applications keep their own copy of the questions (inside form_data_encrypted), so
+/// editing or removing a question never changes an application that was already submitted.
+model ApplicationQuestion {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scholarshipId String       @map("scholarship_id") @db.Uuid
+  type          QuestionType
+  label         String
+  /// Instructions shown under the question (optional)
+  description   String       @default("")
+  /// Options for dropdown / multiple_choice / checkboxes (empty for other types)
+  choices       String[]     @default([])
+  isRequired    Boolean      @default(true) @map("is_required")
+  /// Allowed range for number questions (optional)
+  minValue      Float?       @map("min_value")
+  maxValue      Float?       @map("max_value")
+  sortOrder     Int          @default(0) @map("sort_order")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  scholarship Scholarship @relation(fields: [scholarshipId], references: [id], onDelete: Cascade, map: "application_questions_scholarship_id_fkey")
+
+  @@index([scholarshipId, sortOrder])
+  @@map("application_questions")
+}
+
+/// Append-only record of administrative changes to scholarships and their requirements.
+/// Rows are written ONLY by database triggers (see *_scholarship_management migration); the app can
+/// read them (General Admin only, via RLS) but never insert, change or delete them.
+/// No foreign keys on purpose: the record must survive deleted scholarships and accounts, so names
+/// are stored as they were at the time of the action.
+model ScholarshipActivity {
+  id              BigInt   @id @default(autoincrement())
+  scholarshipId   String?  @map("scholarship_id") @db.Uuid
+  scholarshipName String   @map("scholarship_name")
+  actorId         String?  @map("actor_id") @db.Uuid
+  actorName       String   @map("actor_name")
+  actorEmail      String?  @map("actor_email")
+  /// created | updated | deleted | requirement_added | requirement_updated | requirement_removed
+  /// | question_added | question_updated | question_removed
+  action          String
+  /// Column or requirement kind involved, e.g. "benefits", "deadline", "document"
+  field           String
+  oldValue        Json?    @map("old_value")
+  newValue        Json?    @map("new_value")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([scholarshipId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("scholarship_activity_log")
 }
 
 /// Which scholarships a scholarship admin is allowed to manage.

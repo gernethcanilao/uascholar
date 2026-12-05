@@ -15,6 +15,40 @@
   grid-column: span 1;
 }
 
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.fieldset + .fieldset {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.fieldset legend {
+  margin-bottom: 0.9rem;
+  padding: 0;
+  color: var(--color-primary-darker);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.note,
+.help {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.help {
+  margin-top: 0.4rem;
+}
+
 .hint {
   margin: 0;
   padding: 0.65rem 0.9rem;

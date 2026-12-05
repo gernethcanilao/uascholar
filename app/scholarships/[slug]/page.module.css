@@ -210,6 +210,56 @@
   margin-top: 1.25rem;
 }
 
+.statusNote {
+  margin: 1rem 0 0;
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+}
+
+.manageCard {
+  margin-top: 1.25rem;
+  padding: 1.5rem 1.9rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.manageCard h2 {
+  margin-bottom: 1rem;
+  color: var(--color-primary-darker);
+  font-size: 1.1rem;
+}
+
+.manageActions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.requirementTitle {
+  display: block;
+}
+
+.optional {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-gray-light);
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.requirementDetails {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  white-space: pre-line;
+}
+
 .applyAction a {
   width: 100%;
 }

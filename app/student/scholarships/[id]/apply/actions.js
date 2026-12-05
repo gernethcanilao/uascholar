@@ -7,12 +7,19 @@ import { requireStudent } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { encryptStudentData } from '@/app/_lib/aes-encryption';
 import { saveEncryptedDocument } from '@/lib/documents';
-import { isUuid, readText, readNumber, readUploadedFile, ValidationError } from '@/lib/validation';
-import { toActionError, pickFormValues } from '@/lib/actions';
+import { isUuid, readUploadedFile, ValidationError } from '@/lib/validation';
+import { toActionError } from '@/lib/actions';
+import { getRequirements } from '@/lib/requirements';
+import { getQuestions, readApplicationAnswers, pickAnswerValues } from '@/lib/application-questions';
+import { getScholarshipStatus, describeScholarshipStatus, STATUS_COLUMNS } from '@/lib/scholarship-status';
+
+/** A file input left empty arrives as an empty File (or nothing at all). */
+const isEmptyFile = (file) => !file || typeof file === 'string' || file.size === 0;
 
 export async function submitApplication(prevState, formData) {
   const { profile } = await requireStudent();
   const applicationId = randomUUID();
+  let questions = [];
 
   try {
     const scholarshipId = formData.get('scholarshipId');
@@ -25,31 +32,39 @@ export async function submitApplication(prevState, formData) {
     const supabase = await createClient();
     const { data: scholarship } = await supabase
       .from('scholarships')
-      .select('id, name, required_documents, is_active')
+      .select(`id, name, is_active, ${STATUS_COLUMNS}`)
       .eq('id', scholarshipId)
       .maybeSingle();
 
     if (!scholarship?.is_active) throw new ValidationError('This scholarship is not accepting applications.');
-
-    const answers = {
-      reason: readText(formData, 'reason', { label: 'Reason for applying', required: true, max: 2000 }),
-      monthlyFamilyIncome: readNumber(formData, 'monthlyFamilyIncome', { label: 'Monthly family income', required: true, min: 0, max: 10000000 }),
-      numberOfSiblings: readNumber(formData, 'numberOfSiblings', { label: 'Number of siblings', min: 0, max: 30 }),
-      achievements: readText(formData, 'achievements', { label: 'Achievements', max: 1500 }),
-    };
-
-    // Validate every file BEFORE saving anything.
-    const files = [];
-    for (const [index, documentType] of (scholarship.required_documents ?? []).entries()) {
-      const file = await readUploadedFile(formData.get(`document_${index}`), documentType);
-      files.push({ documentType, file });
+    // Also enforced by the database (applications_insert policy).
+    if (getScholarshipStatus(scholarship) !== 'open') {
+      throw new ValidationError(`This scholarship is not accepting applications. ${describeScholarshipStatus(scholarship)}`);
     }
+
+    // The scholarship's own questions and documents are read again here (never trusted from the form),
+    // so a question or requirement changed after the page was opened is still enforced.
+    // Everything, including every file, is validated BEFORE anything is saved.
+    questions = await getQuestions(supabase, scholarship.id);
+    const { answers, files } = await readApplicationAnswers(formData, questions);
+
+    const { documents } = await getRequirements(supabase, scholarship.id);
+    for (const document of documents) {
+      const upload = formData.get(`document_${document.id}`);
+      if (!document.is_required && isEmptyFile(upload)) continue;
+      const file = await readUploadedFile(upload, document.title);
+      files.push({ documentId: randomUUID(), documentType: document.title, file });
+    }
+
+    // Version 2 answers keep a copy of each question (label and type) next to the answer, so editing the
+    // form later never changes this application. Version 1 (the old fixed questions) is a plain object.
+    const submission = { version: 2, answers };
 
     const { error: insertError } = await supabase.from('applications').insert({
       id: applicationId,
       student_id: profile.id,
       scholarship_id: scholarship.id,
-      form_data_encrypted: encryptStudentData(answers, profile.id),
+      form_data_encrypted: encryptStudentData(submission, profile.id),
     });
 
     if (insertError) {
@@ -57,8 +72,8 @@ export async function submitApplication(prevState, formData) {
       throw insertError;
     }
 
-    for (const { documentType, file } of files) {
-      await saveEncryptedDocument(supabase, { studentId: profile.id, applicationId, documentType, file });
+    for (const { documentId, documentType, file } of files) {
+      await saveEncryptedDocument(supabase, { id: documentId, studentId: profile.id, applicationId, documentType, file });
     }
 
     await supabase.from('notifications').insert({
@@ -70,7 +85,7 @@ export async function submitApplication(prevState, formData) {
   } catch (error) {
     return {
       ...toActionError(error),
-      values: pickFormValues(formData, ['reason', 'monthlyFamilyIncome', 'numberOfSiblings', 'achievements']),
+      values: pickAnswerValues(formData, questions),
     };
   }
 

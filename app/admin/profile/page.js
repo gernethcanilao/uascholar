@@ -36,7 +36,7 @@ export default async function AdminProfilePage() {
             </ul>
           ) : (
             <p className={styles.muted}>
-              {profile.role === 'super_admin' ? 'Super admins can access all scholarships.' : 'No scholarships assigned yet. Contact a super admin.'}
+              {profile.role === 'super_admin' ? 'As General Admin, you can access all scholarships.' : 'No scholarships assigned yet. Contact the General Admin.'}
             </p>
           )}
         </section>

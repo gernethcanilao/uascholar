@@ -4,10 +4,11 @@ import { createClient } from '@/lib/supabase/server';
 import { decryptStudentData, decryptAdminData } from '@/app/_lib/aes-encryption';
 import { decryptStudentProfile } from '@/lib/profile';
 import { isUuid } from '@/lib/validation';
-import { formatDate, formatDateTime, formatPeso } from '@/lib/format';
+import { formatDate, formatDateTime } from '@/lib/format';
 import PageHeader from '@/components/PageHeader/PageHeader';
 import StatusBadge from '@/components/StatusBadge/StatusBadge';
 import DocumentList from '@/components/DocumentList/DocumentList';
+import ApplicationAnswers from '@/components/ApplicationAnswers/ApplicationAnswers';
 import ReviewForm from '@/components/ReviewForm/ReviewForm';
 import styles from './page.module.css';
 
@@ -75,12 +76,7 @@ export default async function AdminApplicationReviewPage({ params }) {
 
           <section className={styles.card}>
             <h2>Application answers</h2>
-            <dl className={styles.details}>
-              <dt>Reason</dt><dd>{answers.reason || '—'}</dd>
-              <dt>Monthly family income</dt><dd>{formatPeso(answers.monthlyFamilyIncome)}</dd>
-              <dt>Siblings</dt><dd>{answers.numberOfSiblings ?? '—'}</dd>
-              <dt>Achievements</dt><dd>{answers.achievements || '—'}</dd>
-            </dl>
+            <ApplicationAnswers data={answers} />
           </section>
 
           <section className={styles.card}>

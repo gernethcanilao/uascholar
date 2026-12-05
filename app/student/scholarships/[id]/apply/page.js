@@ -2,6 +2,9 @@ import { notFound, redirect } from 'next/navigation';
 import { requireStudent } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { isUuid } from '@/lib/validation';
+import { getRequirements } from '@/lib/requirements';
+import { getQuestions } from '@/lib/application-questions';
+import { getScholarshipStatus, describeScholarshipStatus, STATUS_COLUMNS } from '@/lib/scholarship-status';
 import { decryptStudentProfile, isProfileComplete } from '@/lib/profile';
 import PageHeader from '@/components/PageHeader/PageHeader';
 import ApplicationForm from '@/components/ApplicationForm/ApplicationForm';
@@ -21,7 +24,7 @@ export default async function ApplyPage({ params }) {
   const [{ data: scholarship }, { data: existing }, { data: profileRow }] = await Promise.all([
     supabase
       .from('scholarships')
-      .select('id, name, required_documents')
+      .select(`id, name, slug, ${STATUS_COLUMNS}`)
       .eq('id', id)
       .eq('is_active', true)
       .maybeSingle(),
@@ -41,6 +44,22 @@ export default async function ApplyPage({ params }) {
   if (!scholarship) notFound();
   if (existing) redirect(`/student/applications/${existing.id}`);
 
+  if (getScholarshipStatus(scholarship) !== 'open') {
+    return (
+      <>
+        <PageHeader title="Scholarship Application" description={scholarship.name} />
+        <EmptyState title="Not accepting applications" message={describeScholarshipStatus(scholarship)}>
+          <LinkButton href={`/scholarships/${scholarship.slug}`}>Back to scholarship details</LinkButton>
+        </EmptyState>
+      </>
+    );
+  }
+
+  const [{ documents }, questions] = await Promise.all([
+    getRequirements(supabase, scholarship.id),
+    getQuestions(supabase, scholarship.id),
+  ]);
+
   const profileComplete = isProfileComplete(decryptStudentProfile(profileRow));
 
   return (
@@ -49,7 +68,7 @@ export default async function ApplyPage({ params }) {
 
       {profileComplete ? (
         <div className={styles.card}>
-          <ApplicationForm scholarshipId={scholarship.id} requiredDocuments={scholarship.required_documents} />
+          <ApplicationForm scholarshipId={scholarship.id} questions={questions} documents={documents} />
         </div>
       ) : (
         <EmptyState

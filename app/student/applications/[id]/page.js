@@ -3,11 +3,12 @@ import { requireStudent } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { decryptStudentData } from '@/app/_lib/aes-encryption';
 import { isUuid } from '@/lib/validation';
-import { formatDate, formatPeso } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import PageHeader from '@/components/PageHeader/PageHeader';
 import StatusBadge from '@/components/StatusBadge/StatusBadge';
 import StatusTimeline from '@/components/StatusTimeline/StatusTimeline';
 import DocumentList from '@/components/DocumentList/DocumentList';
+import ApplicationAnswers from '@/components/ApplicationAnswers/ApplicationAnswers';
 import DocumentUpload from '@/components/DocumentUpload/DocumentUpload';
 import styles from './page.module.css';
 
@@ -54,16 +55,7 @@ export default async function ApplicationDetailsPage({ params }) {
 
       <section className={styles.card}>
         <h2>Your answers</h2>
-        <dl className={styles.details}>
-          <dt>Reason for applying</dt>
-          <dd>{answers.reason || '—'}</dd>
-          <dt>Monthly family income</dt>
-          <dd>{formatPeso(answers.monthlyFamilyIncome)}</dd>
-          <dt>Number of siblings</dt>
-          <dd>{answers.numberOfSiblings ?? '—'}</dd>
-          <dt>Achievements</dt>
-          <dd>{answers.achievements || '—'}</dd>
-        </dl>
+        <ApplicationAnswers data={answers} />
       </section>
 
       <section className={styles.card}>

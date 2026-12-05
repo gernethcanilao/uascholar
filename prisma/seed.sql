@@ -61,3 +61,31 @@ values
  array['Complete your student profile', 'Submit the online application with documents'],
  array['Certification from the coach / sports director'])
 on conflict (slug) do nothing;
+
+-- Eligibility requirements and supporting documents live in scholarship_requirements
+-- (managed in the app under Admin > Scholarships > Manage requirements).
+-- Copies the lists above only for scholarships that have no requirements yet, so re-running is safe.
+insert into public.scholarship_requirements (scholarship_id, kind, title, is_required, sort_order)
+select s.id, 'eligibility', btrim(e.item), true, e.ord
+  from public.scholarships s, unnest(s.eligibility) with ordinality as e(item, ord)
+ where btrim(e.item) <> ''
+   and not exists (select 1 from public.scholarship_requirements r where r.scholarship_id = s.id);
+
+insert into public.scholarship_requirements (scholarship_id, kind, title, is_required, sort_order)
+select s.id, 'document', btrim(d.item), true, d.ord
+  from public.scholarships s, unnest(s.required_documents) with ordinality as d(item, ord)
+ where btrim(d.item) <> ''
+   and not exists (select 1 from public.scholarship_requirements r where r.scholarship_id = s.id and r.kind = 'document');
+
+-- Default application questions (each scholarship's form is customizable under Admin > Scholarships >
+-- Application form). Only added to scholarships that have no questions yet, so re-running is safe.
+insert into public.application_questions (scholarship_id, type, label, is_required, min_value, max_value, sort_order)
+select s.id, q.type::public.question_type, q.label, q.is_required, q.min_value, q.max_value, q.sort_order
+  from public.scholarships s
+ cross join (values
+   ('long_text', 'Why are you applying for this scholarship?', true,  null::double precision, null::double precision, 1),
+   ('number',    'Monthly family income (₱)',                  true,  0,        10000000, 2),
+   ('number',    'Number of siblings',                         false, 0,        30,       3),
+   ('long_text', 'Achievements, awards or memberships',        false, null,     null,     4)
+ ) as q(type, label, is_required, min_value, max_value, sort_order)
+ where not exists (select 1 from public.application_questions x where x.scholarship_id = s.id);

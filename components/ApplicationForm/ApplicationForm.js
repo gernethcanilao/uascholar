@@ -4,11 +4,18 @@ import { useActionState } from 'react';
 import { submitApplication } from '@/app/student/scholarships/[id]/apply/actions';
 import SubmitButton from '@/components/SubmitButton/SubmitButton';
 import FormMessage from '@/components/FormMessage/FormMessage';
+import QuestionField from '@/components/QuestionField/QuestionField';
+import { questionFieldName } from '@/lib/question-types';
 import styles from './ApplicationForm.module.css';
 
 const ACCEPTED_FILES = 'application/pdf,image/png,image/jpeg';
 
-export default function ApplicationForm({ scholarshipId, requiredDocuments = [] }) {
+/**
+ * Built from the scholarship's own settings:
+ *   questions: application_questions rows (set up by its administrators under "Application form")
+ *   documents: [{ id, title, details, is_required }] supporting documents (under "Manage requirements")
+ */
+export default function ApplicationForm({ scholarshipId, questions = [], documents = [] }) {
   const [state, formAction] = useActionState(submitApplication, null);
   const values = state?.values ?? {};
 
@@ -17,39 +24,33 @@ export default function ApplicationForm({ scholarshipId, requiredDocuments = [] 
       <FormMessage state={state} />
       <input type="hidden" name="scholarshipId" value={scholarshipId} />
 
-      <section className={styles.section}>
-        <h2>Application details</h2>
+      {questions.length > 0 && (
+        <section className={styles.section}>
+          <h2>Application details</h2>
+          {questions.map((question) => (
+            <QuestionField key={question.id} question={question} value={values[questionFieldName(question.id)]} />
+          ))}
+        </section>
+      )}
 
-        <div>
-          <label htmlFor="reason">Why are you applying for this scholarship?</label>
-          <textarea id="reason" name="reason" rows={5} required maxLength={2000} defaultValue={values.reason} />
-        </div>
-
-        <div className={styles.grid}>
-          <div>
-            <label htmlFor="monthlyFamilyIncome">Monthly family income (₱)</label>
-            <input id="monthlyFamilyIncome" name="monthlyFamilyIncome" type="number" min="0" step="1" required defaultValue={values.monthlyFamilyIncome} />
-          </div>
-          <div>
-            <label htmlFor="numberOfSiblings">Number of siblings</label>
-            <input id="numberOfSiblings" name="numberOfSiblings" type="number" min="0" max="30" defaultValue={values.numberOfSiblings} />
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="achievements">Achievements, awards or memberships (optional)</label>
-          <textarea id="achievements" name="achievements" rows={3} maxLength={1500} defaultValue={values.achievements} />
-        </div>
-      </section>
-
-      {requiredDocuments.length > 0 && (
+      {documents.length > 0 && (
         <section className={styles.section}>
           <h2>Supporting documents</h2>
           <p className={styles.hint}>PDF, PNG or JPG only, up to 5 MB each. Files are encrypted before storage.</p>
-          {requiredDocuments.map((documentName, index) => (
-            <div key={documentName} className={styles.fileRow}>
-              <label htmlFor={`document_${index}`}>{documentName}</label>
-              <input id={`document_${index}`} name={`document_${index}`} type="file" accept={ACCEPTED_FILES} required />
+          {documents.map((document) => (
+            <div key={document.id} className={styles.fileRow}>
+              <label htmlFor={`document_${document.id}`}>
+                {document.title}
+                {!document.is_required && <span className={styles.optional}> (optional)</span>}
+              </label>
+              {document.details && <p className={styles.fileDetails}>{document.details}</p>}
+              <input
+                id={`document_${document.id}`}
+                name={`document_${document.id}`}
+                type="file"
+                accept={ACCEPTED_FILES}
+                required={document.is_required}
+              />
             </div>
           ))}
         </section>

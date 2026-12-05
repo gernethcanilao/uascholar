@@ -70,3 +70,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+.optional {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.fileDetails {
+  margin: 0 0 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  white-space: pre-line;
+}

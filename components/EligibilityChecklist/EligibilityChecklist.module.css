@@ -94,3 +94,17 @@
   color: #9aa1ad;
   cursor: not-allowed;
 }
+
+.optional {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.details {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  font-weight: 400;
+  white-space: pre-line;
+}
