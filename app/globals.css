@@ -141,7 +141,7 @@ svg {
 
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 1.25rem;
 }
@@ -321,5 +321,17 @@ tbody tr:last-child td {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Tables on medium screens: tighter cells and wrapping headers so they fit without sideways scrolling. */
+@media (max-width: 1279px) {
+  th,
+  td {
+    padding: 0.8rem 0.85rem;
+  }
+
+  th {
+    white-space: normal;
   }
 }

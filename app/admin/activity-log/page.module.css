@@ -55,7 +55,7 @@
 }
 
 .when {
-  white-space: nowrap;
+  min-width: 6rem;
 }
 
 .actor {
@@ -67,16 +67,22 @@
   display: block;
   color: var(--color-muted);
   font-size: 0.82rem;
-  word-break: break-all;
+}
+
+/* This table is the widest; emails may wrap below 1367px so it fits. */
+@media (max-width: 1366px) {
+  .email {
+    overflow-wrap: anywhere;
+  }
 }
 
 .action {
   display: inline-block;
   padding: 0.18rem 0.65rem;
-  border-radius: 999px;
+  min-width: 8rem;
+  border-radius: 8px;
   font-size: 0.78rem;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .added {
@@ -95,7 +101,7 @@
 }
 
 .value {
-  min-width: 220px;
+  min-width: 160px;
   max-width: 360px;
 }
 

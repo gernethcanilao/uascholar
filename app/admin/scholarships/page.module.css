@@ -16,3 +16,9 @@
   gap: 0.4rem 1rem;
   white-space: nowrap;
 }
+
+@media (max-width: 1279px) {
+  .actions {
+    white-space: normal;
+  }
+}

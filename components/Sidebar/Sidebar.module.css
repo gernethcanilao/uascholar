@@ -86,7 +86,7 @@
   background: var(--color-accent);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .sidebar {
     position: static;
     padding: 0.5rem;
@@ -126,5 +126,13 @@
     width: auto;
     height: 3px;
     border-radius: 3px 3px 0 0;
+  }
+}
+
+/* Tablet width: room for every tab, so they wrap onto a second row instead of scrolling out of view. */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 }

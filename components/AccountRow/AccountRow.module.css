@@ -1,5 +1,6 @@
 .inline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -19,6 +20,13 @@
   display: block;
   color: var(--color-muted);
   font-size: 0.82rem;
+}
+
+/* Long email addresses may wrap on medium screens so the table fits. */
+@media (max-width: 1279px) {
+  .email {
+    overflow-wrap: anywhere;
+  }
 }
 
 .you {

@@ -3,6 +3,18 @@
   flex-direction: column;
 }
 
+/* Number answers: hide the browser's up/down spinner buttons. Typing and validation are unchanged. */
+.field input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.field input[type='number']::-webkit-outer-spin-button,
+.field input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .optional {
   color: var(--color-muted);
   font-weight: 400;
