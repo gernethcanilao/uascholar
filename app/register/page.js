@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, dashboardPathFor } from '@/lib/auth';
 import RegisterForm from '@/components/RegisterForm/RegisterForm';
+import GoogleSignInButton from '@/components/GoogleSignInButton/GoogleSignInButton';
 import styles from './page.module.css';
 
 export const metadata = { title: 'Register | UA Scholar' };
@@ -19,6 +20,7 @@ export default async function RegisterPage() {
         <p className={styles.subtitle}>Register as a UA student to apply for scholarships.</p>
 
         <RegisterForm />
+        <GoogleSignInButton />
 
         <p className={styles.footer}>
           Already have an account? <Link href="/login">Log in</Link>

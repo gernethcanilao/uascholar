@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser, dashboardPathFor } from '@/lib/auth';
 import { safeRedirectPath } from '@/lib/validation';
 import LoginForm from '@/components/LoginForm/LoginForm';
+import GoogleSignInButton from '@/components/GoogleSignInButton/GoogleSignInButton';
 import styles from './page.module.css';
 
 export const metadata = { title: 'Log in | UA Scholar' };
@@ -26,6 +27,7 @@ export default async function LoginPage({ searchParams }) {
         {hasAuthError && <p className={styles.error}>Sign in failed. Please try again.</p>}
 
         <LoginForm next={next} />
+        <GoogleSignInButton next={next} />
 
         <p className={styles.footer}>
           No account yet? <Link href="/register">Register here</Link>
