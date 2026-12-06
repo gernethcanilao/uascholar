@@ -88,7 +88,8 @@ export default function RegisterForm() {
       {showTopMessage && <FormMessage state={state} />}
       <RequiredLegend />
 
-      <div className={styles.nameRow}>
+      {/* First | Middle (Initial) | Last, then Suffix | Email: one grid so the columns line up. */}
+      <div className={styles.identity}>
         <div>
           <FieldLabel htmlFor="firstName" required>First Name</FieldLabel>
           <input id="firstName" name="firstName" defaultValue={v.firstName} onBlur={formatName} autoComplete="given-name" placeholder="Enter your first name" required maxLength={75} {...errorProps('firstName', errors)} />
@@ -104,18 +105,16 @@ export default function RegisterForm() {
           <input id="lastName" name="lastName" defaultValue={v.lastName} onBlur={formatName} autoComplete="family-name" placeholder="Enter your last name" required maxLength={75} {...errorProps('lastName', errors)} />
           <FieldError id="lastName-error" message={errors.lastName} />
         </div>
-      </div>
-
-      <div className={styles.suffix}>
-        <FieldLabel htmlFor="suffix">Suffix</FieldLabel>
-        <input id="suffix" name="suffix" defaultValue={v.suffix} onBlur={formatSuffix} autoComplete="honorific-suffix" placeholder="e.g. Jr., III" maxLength={10} {...errorProps('suffix', errors)} />
-        <FieldError id="suffix-error" message={errors.suffix} />
-      </div>
-
-      <div>
-        <FieldLabel htmlFor="email" required>Email</FieldLabel>
-        <input id="email" name="email" type="email" defaultValue={v.email} autoComplete="email" required maxLength={254} {...errorProps('email', errors)} />
-        <FieldError id="email-error" message={errors.email} />
+        <div>
+          <FieldLabel htmlFor="suffix">Suffix</FieldLabel>
+          <input id="suffix" name="suffix" defaultValue={v.suffix} onBlur={formatSuffix} autoComplete="honorific-suffix" placeholder="e.g. Jr., III" maxLength={10} {...errorProps('suffix', errors)} />
+          <FieldError id="suffix-error" message={errors.suffix} />
+        </div>
+        <div className={styles.email}>
+          <FieldLabel htmlFor="email" required>Email</FieldLabel>
+          <input id="email" name="email" type="email" defaultValue={v.email} autoComplete="email" required maxLength={254} {...errorProps('email', errors)} />
+          <FieldError id="email-error" message={errors.email} />
+        </div>
       </div>
 
       <div className={styles.row}>
