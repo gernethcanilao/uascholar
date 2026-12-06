@@ -39,6 +39,8 @@ const MIN_SECRET_LENGTH = 32;
 const PURPOSE = {
   STUDENT: 'student',
   ADMIN: 'admin',
+  // HMAC key for the student-number uniqueness index (never used for encryption)
+  STUDENT_NUMBER_INDEX: 'student-number-index',
 };
 
 // ---------------------------------------------------------------------
@@ -153,6 +155,17 @@ export function encryptStudentFile(buffer, studentId) {
 /** Decrypts a stored document back to its original bytes. */
 export function decryptStudentFile(buffer, studentId) {
   return decryptBuffer(buffer, getKey(PURPOSE.STUDENT), studentId);
+}
+
+/**
+ * Keyed hash (HMAC-SHA256, hex) of a student number, stored in profiles.student_number_hash so the
+ * database can enforce "one account per student number" with a UNIQUE index while the number itself
+ * stays encrypted. Pass the comparison key from lib/student-number.js (studentNumberKey). The HMAC key
+ * comes from AES_SECRET_KEY, so the hash cannot be recomputed (or guessed) without the server secret.
+ */
+export function hashStudentNumber(comparisonKey) {
+  if (!comparisonKey) return null;
+  return crypto.createHmac('sha256', getKey(PURPOSE.STUDENT_NUMBER_INDEX)).update(comparisonKey, 'utf8').digest('hex');
 }
 
 // ---------------------------------------------------------------------

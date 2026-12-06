@@ -94,6 +94,9 @@ model Profile {
   isActive              Boolean  @default(true) @map("is_active")
   /// Student: student no., phone, birthdate, address (student key)
   personalDataEncrypted String?  @map("personal_data_encrypted")
+  /// HMAC-SHA256 of the normalized student number (app/_lib/aes-encryption.js hashStudentNumber).
+  /// UNIQUE: one account per student number. NULL until the student saves a student number.
+  studentNumberHash     String?  @unique @map("student_number_hash")
   /// Student: course, year level, GWA (student key)
   academicDataEncrypted String?  @map("academic_data_encrypted")
   /// Admin: position, office, phone (admin key)

@@ -88,13 +88,9 @@
 
 .itemActions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-}
-
-.removeForm {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.6rem;
+  gap: 0.6rem;
 }
 
 .addForm {
@@ -131,17 +127,6 @@
   font-weight: 600;
 }
 
-.move {
-  display: flex;
-  gap: 0.4rem;
-  margin-left: auto;
-}
-
-.move button {
-  padding: 0.3rem 0.7rem;
-  font-size: 0.8rem;
-}
-
 .grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -155,9 +140,5 @@
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr;
-  }
-
-  .move {
-    margin-left: 0;
   }
 }

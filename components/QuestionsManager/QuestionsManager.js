@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { addQuestion, updateQuestion, removeQuestion, moveQuestion } from '@/app/admin/scholarships/[id]/form/actions';
+import { addQuestion, updateQuestion, removeQuestion } from '@/app/admin/scholarships/[id]/form/actions';
 import { QUESTION_TYPES, QUESTION_TYPE_LABELS, CHOICE_TYPES, QUESTION_LIMITS } from '@/lib/question-types';
 import SubmitButton from '@/components/SubmitButton/SubmitButton';
 import ConfirmButton from '@/components/ConfirmButton/ConfirmButton';
@@ -73,10 +73,10 @@ function QuestionFields({ idPrefix, values }) {
   );
 }
 
-function QuestionItem({ scholarshipId, question, position, isFirst, isLast }) {
+function QuestionItem({ scholarshipId, question, position }) {
   const [saveState, saveAction] = useActionState(updateQuestion, null);
-  const [removeState, removeAction] = useActionState(removeQuestion, null);
-  const [moveState, moveAction] = useActionState(moveQuestion, null);
+  const [removeState, removeAction, removePending] = useActionState(removeQuestion, null);
+  const removeFormId = `remove-question-${question.id}`;
   const values = saveState?.values ?? toFormValues(question);
 
   return (
@@ -87,17 +87,10 @@ function QuestionItem({ scholarshipId, question, position, isFirst, isLast }) {
         <span className={question.is_required ? styles.required : styles.optional}>
           {question.is_required ? 'Required' : 'Optional'}
         </span>
-        <form action={moveAction} className={styles.move}>
-          <input type="hidden" name="scholarshipId" value={scholarshipId} />
-          <input type="hidden" name="id" value={question.id} />
-          {!isFirst && <SubmitButton variant="outline" name="direction" value="up" pendingText="…">↑ Move up</SubmitButton>}
-          {!isLast && <SubmitButton variant="outline" name="direction" value="down" pendingText="…">↓ Move down</SubmitButton>}
-        </form>
       </div>
 
       <FormMessage state={saveState} />
       <FormMessage state={removeState} />
-      <FormMessage state={moveState} />
 
       {/* key: after a save the fields re-mount with the saved values */}
       <form key={question.updated_at} action={saveAction} className={styles.form}>
@@ -105,16 +98,22 @@ function QuestionItem({ scholarshipId, question, position, isFirst, isLast }) {
         <input type="hidden" name="id" value={question.id} />
         <QuestionFields key={saveState?.stamp ?? 'initial'} idPrefix={question.id} values={values} />
         <div className={styles.itemActions}>
+          {/* Submits the separate remove form below (form attribute), so it sits beside Save changes. */}
+          <ConfirmButton
+            variant="button"
+            form={removeFormId}
+            pending={removePending}
+            message={`Permanently remove the question "${question.label}"? Applications already submitted keep their answers.`}
+          >
+            Remove question
+          </ConfirmButton>
           <SubmitButton variant="outline" pendingText="Saving...">Save changes</SubmitButton>
         </div>
       </form>
 
-      <form action={removeAction} className={styles.removeForm}>
+      <form id={removeFormId} action={removeAction} hidden>
         <input type="hidden" name="scholarshipId" value={scholarshipId} />
         <input type="hidden" name="id" value={question.id} />
-        <ConfirmButton message={`Permanently remove the question "${question.label}"? Applications already submitted keep their answers.`}>
-          Remove question
-        </ConfirmButton>
       </form>
     </li>
   );
@@ -155,8 +154,6 @@ export default function QuestionsManager({ scholarshipId, questions }) {
               scholarshipId={scholarshipId}
               question={question}
               position={index + 1}
-              isFirst={index === 0}
-              isLast={index === questions.length - 1}
             />
           ))}
         </ol>

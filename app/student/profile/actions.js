@@ -3,11 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import { requireStudent } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import { encryptStudentData } from '@/app/_lib/aes-encryption';
+import { encryptStudentData, hashStudentNumber } from '@/app/_lib/aes-encryption';
 import { decryptStudentProfile } from '@/lib/profile';
 import { YEAR_LEVELS, UA_COLLEGES, coursesForCollege } from '@/lib/constants';
 import { formatPersonName, normalizeSuffix, composeFullName, SUFFIX_EXAMPLES } from '@/lib/names';
 import { toActionError, pickFormValues } from '@/lib/actions';
+import { normalizeStudentNumber, studentNumberKey, DUPLICATE_STUDENT_NUMBER_MESSAGE } from '@/lib/student-number';
 
 const FORM_FIELDS = ['firstName', 'lastName', 'suffix', 'studentNumber', 'phone', 'birthdate', 'address', 'college', 'course', 'yearLevel'];
 
@@ -20,7 +21,7 @@ function readProfileForm(formData) {
     firstName: formatPersonName(formData.get('firstName')),
     lastName: formatPersonName(formData.get('lastName')),
     suffix: normalizeSuffix(formData.get('suffix')),
-    studentNumber: text(formData, 'studentNumber'),
+    studentNumber: normalizeStudentNumber(formData.get('studentNumber')),
     phone: text(formData, 'phone'),
     birthdate: text(formData, 'birthdate'),
     address: text(formData, 'address'),
@@ -110,9 +111,20 @@ export async function updateStudentProfile(prevState, formData) {
         // Sensitive data is AES-encrypted before it reaches the database.
         personal_data_encrypted: encryptStudentData(personal, profile.id),
         academic_data_encrypted: encryptStudentData(academic, profile.id),
+        // Unique in the database: a student number can belong to one account only. Saved in the same
+        // UPDATE as the encrypted number, so the two always match.
+        student_number_hash: hashStudentNumber(studentNumberKey(values.studentNumber)),
       })
       .eq('id', profile.id);
 
+    if (error?.code === '23505' && String(error.message).includes('student_number_hash')) {
+      // Another account already has this student number; nothing was saved.
+      return {
+        error: DUPLICATE_STUDENT_NUMBER_MESSAGE,
+        fieldErrors: { studentNumber: DUPLICATE_STUDENT_NUMBER_MESSAGE },
+        values: pickFormValues(formData, FORM_FIELDS),
+      };
+    }
     if (error) throw error;
   } catch (error) {
     // Send the typed values back so the form keeps them after an error.
