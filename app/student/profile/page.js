@@ -18,7 +18,7 @@ export default async function StudentProfilePage() {
     .single();
 
   const { personal, academic } = decryptStudentProfile(row);
-  const { firstName, lastName, suffix } = resolveNames(personal, user, row.full_name);
+  const { firstName, middleInitial, lastName, suffix } = resolveNames(personal, user, row.full_name);
 
   return (
     <>
@@ -27,6 +27,7 @@ export default async function StudentProfilePage() {
         <ProfileForm
           email={row.email}
           firstName={firstName}
+          middleInitial={middleInitial}
           lastName={lastName}
           suffix={suffix}
           personal={personal}

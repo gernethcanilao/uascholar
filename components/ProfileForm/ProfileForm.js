@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState, useTransition } from 'react';
 import { updateStudentProfile } from '@/app/student/profile/actions';
 import { YEAR_LEVELS, UA_COLLEGES, coursesForCollege } from '@/lib/constants';
-import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, SUFFIX_EXAMPLES } from '@/lib/names';
+import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, SUFFIX_EXAMPLES, MIDDLE_INITIAL_ERROR } from '@/lib/names';
 import SubmitButton from '@/components/SubmitButton/SubmitButton';
 import FormMessage from '@/components/FormMessage/FormMessage';
 import { FieldLabel, FieldError, RequiredLegend, errorProps } from '@/components/FormField/FormField';
@@ -28,7 +28,7 @@ function validate(data) {
   // The College error already covers an empty Program.
   if (errors.college) delete errors.course;
   if (normalizeMiddleInitial(data.get('middleInitial')) === null) {
-    errors.middleInitial = 'Enter only your middle initial, e.g., D. (or leave it blank).';
+    errors.middleInitial = MIDDLE_INITIAL_ERROR;
   }
   if (normalizeSuffix(data.get('suffix')) === null) {
     errors.suffix = `Use a suffix such as ${SUFFIX_EXAMPLES}, or leave it blank.`;
@@ -36,7 +36,7 @@ function validate(data) {
   return errors;
 }
 
-export default function ProfileForm({ email, firstName, lastName, suffix, personal, academic }) {
+export default function ProfileForm({ email, firstName, middleInitial, lastName, suffix, personal, academic }) {
   const [state, formAction] = useActionState(updateStudentProfile, null);
   const [saving, startSaving] = useTransition();
   const [errors, setErrors] = useState({});
@@ -46,6 +46,7 @@ export default function ProfileForm({ email, firstName, lastName, suffix, person
   const v = state?.values ?? {
     ...personal,
     firstName,
+    middleInitial,
     lastName,
     suffix,
     college: academic.college,

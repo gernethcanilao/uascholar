@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { encryptStudentData, hashStudentNumber } from '@/app/_lib/aes-encryption';
 import { decryptStudentProfile } from '@/lib/profile';
 import { YEAR_LEVELS, UA_COLLEGES, coursesForCollege } from '@/lib/constants';
-import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, composeFullName, SUFFIX_EXAMPLES } from '@/lib/names';
+import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, composeFullName, SUFFIX_EXAMPLES, MIDDLE_INITIAL_ERROR } from '@/lib/names';
 import { toActionError, pickFormValues } from '@/lib/actions';
 import { normalizeStudentNumber, studentNumberKey, DUPLICATE_STUDENT_NUMBER_MESSAGE } from '@/lib/student-number';
 
@@ -33,7 +33,7 @@ function readProfileForm(formData) {
 
   if (!values.firstName) fieldErrors.firstName = 'First name is required.';
   else if (values.firstName.length > 75) fieldErrors.firstName = 'First name must be 75 characters or less.';
-  if (values.middleInitial === null) fieldErrors.middleInitial = 'Enter only your middle initial, e.g., D. (or leave it blank).';
+  if (values.middleInitial === null) fieldErrors.middleInitial = MIDDLE_INITIAL_ERROR;
   if (!values.lastName) fieldErrors.lastName = 'Last name is required.';
   else if (values.lastName.length > 75) fieldErrors.lastName = 'Last name must be 75 characters or less.';
   if (values.suffix === null) fieldErrors.suffix = `Use a suffix such as ${SUFFIX_EXAMPLES}, or leave it blank.`;

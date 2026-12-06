@@ -6,7 +6,7 @@ import SubmitButton from '@/components/SubmitButton/SubmitButton';
 import FormMessage from '@/components/FormMessage/FormMessage';
 import PasswordInput from '@/components/PasswordInput/PasswordInput';
 import { FieldLabel, FieldError, RequiredLegend, errorProps } from '@/components/FormField/FormField';
-import { formatPersonName, normalizeSuffix, SUFFIX_EXAMPLES } from '@/lib/names';
+import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, SUFFIX_EXAMPLES, MIDDLE_INITIAL_ERROR } from '@/lib/names';
 import styles from './RegisterForm.module.css';
 
 const REQUIRED = {
@@ -23,6 +23,7 @@ function validate(data) {
   for (const [field, message] of Object.entries(REQUIRED)) {
     if (!String(data.get(field) ?? '').trim()) errors[field] = message;
   }
+  if (normalizeMiddleInitial(data.get('middleInitial')) === null) errors.middleInitial = MIDDLE_INITIAL_ERROR;
   if (normalizeSuffix(data.get('suffix')) === null) {
     errors.suffix = `Use a suffix such as ${SUFFIX_EXAMPLES}, or leave it blank.`;
   }
@@ -70,6 +71,11 @@ export default function RegisterForm() {
     event.target.value = formatPersonName(event.target.value);
   }
 
+  function formatMiddleInitial(event) {
+    const value = normalizeMiddleInitial(event.target.value);
+    if (value !== null) event.target.value = value;
+  }
+
   function formatSuffix(event) {
     const suffix = normalizeSuffix(event.target.value);
     if (suffix !== null) event.target.value = suffix;
@@ -82,11 +88,16 @@ export default function RegisterForm() {
       {showTopMessage && <FormMessage state={state} />}
       <RequiredLegend />
 
-      <div className={styles.row}>
+      <div className={styles.nameRow}>
         <div>
           <FieldLabel htmlFor="firstName" required>First Name</FieldLabel>
           <input id="firstName" name="firstName" defaultValue={v.firstName} onBlur={formatName} autoComplete="given-name" placeholder="Enter your first name" required maxLength={75} {...errorProps('firstName', errors)} />
           <FieldError id="firstName-error" message={errors.firstName} />
+        </div>
+        <div>
+          <FieldLabel htmlFor="middleInitial">Middle Name (Initial)</FieldLabel>
+          <input id="middleInitial" name="middleInitial" defaultValue={v.middleInitial} onBlur={formatMiddleInitial} autoComplete="additional-name" placeholder="e.g., D." maxLength={10} {...errorProps('middleInitial', errors)} />
+          <FieldError id="middleInitial-error" message={errors.middleInitial} />
         </div>
         <div>
           <FieldLabel htmlFor="lastName" required>Last Name</FieldLabel>

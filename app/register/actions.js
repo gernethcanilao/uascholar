@@ -4,15 +4,16 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isValidEmail } from '@/lib/validation';
 import { pickFormValues } from '@/lib/actions';
-import { formatPersonName, normalizeSuffix, composeFullName, SUFFIX_EXAMPLES } from '@/lib/names';
+import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, composeFullName, SUFFIX_EXAMPLES, MIDDLE_INITIAL_ERROR } from '@/lib/names';
 
 const MIN_PASSWORD_LENGTH = 8;
 
 // Text fields sent back after an error so the form keeps them (never the passwords).
-const KEEP_FIELDS = ['firstName', 'lastName', 'suffix', 'email'];
+const KEEP_FIELDS = ['firstName', 'middleInitial', 'lastName', 'suffix', 'email'];
 
 export async function registerAction(prevState, formData) {
   const firstName = formatPersonName(formData.get('firstName'));
+  const middleInitial = normalizeMiddleInitial(formData.get('middleInitial'));
   const lastName = formatPersonName(formData.get('lastName'));
   const suffix = normalizeSuffix(formData.get('suffix'));
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
@@ -23,6 +24,7 @@ export async function registerAction(prevState, formData) {
   const fieldErrors = {};
   if (!firstName) fieldErrors.firstName = 'First name is required.';
   else if (firstName.length > 75) fieldErrors.firstName = 'First name must be 75 characters or less.';
+  if (middleInitial === null) fieldErrors.middleInitial = MIDDLE_INITIAL_ERROR;
   if (!lastName) fieldErrors.lastName = 'Last name is required.';
   else if (lastName.length > 75) fieldErrors.lastName = 'Last name must be 75 characters or less.';
   if (suffix === null) fieldErrors.suffix = `Use a suffix such as ${SUFFIX_EXAMPLES}, or leave it blank.`;
@@ -46,7 +48,7 @@ export async function registerAction(prevState, formData) {
     };
   }
 
-  const fullName = composeFullName(firstName, lastName, suffix);
+  const fullName = composeFullName(firstName, lastName, suffix, middleInitial);
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -54,7 +56,8 @@ export async function registerAction(prevState, formData) {
     password,
     options: {
       // Stored separately on the auth user; full_name is still used by the profiles trigger and admin views.
-      data: { first_name: firstName, last_name: lastName, suffix, full_name: fullName },
+      // middle_initial pre-fills My Profile, which saves it in personal_data_encrypted (middleInitial).
+      data: { first_name: firstName, middle_initial: middleInitial, last_name: lastName, suffix, full_name: fullName },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/student/profile`,
     },
   });
