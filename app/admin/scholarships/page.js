@@ -9,7 +9,7 @@ import PageHeader from '@/components/PageHeader/PageHeader';
 import StatusBadge from '@/components/StatusBadge/StatusBadge';
 import ScholarshipStatusBadge from '@/components/ScholarshipStatusBadge/ScholarshipStatusBadge';
 import LinkButton from '@/components/LinkButton/LinkButton';
-import ConfirmButton from '@/components/ConfirmButton/ConfirmButton';
+import ConfirmDialogButton from '@/components/ConfirmDialogButton/ConfirmDialogButton';
 import EmptyState from '@/components/EmptyState/EmptyState';
 import styles from './page.module.css';
 
@@ -61,9 +61,12 @@ export default async function ScholarshipManagementPage() {
                       {isSuperAdmin && (
                         <form action={deleteScholarship}>
                           <input type="hidden" name="id" value={scholarship.id} />
-                          <ConfirmButton message={`Remove "${scholarship.name}"? If it already has applications it will be deactivated instead.`}>
+                          <ConfirmDialogButton
+                            title="Are you sure you want to remove this scholarship?"
+                            description={`"${scholarship.name}" will be removed. If it already has applications, it is hidden from students instead so their records are kept.`}
+                          >
                             Remove
-                          </ConfirmButton>
+                          </ConfirmDialogButton>
                         </form>
                       )}
                     </div>

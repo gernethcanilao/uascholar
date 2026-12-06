@@ -52,6 +52,31 @@
   font-size: 0.85rem;
 }
 
+/* General Admin: read-only review section (approval is for Scholarship Admins only) */
+.reviewOnly {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+  color: var(--color-primary-darker);
+  font-size: 0.88rem;
+}
+
+.notesHeading {
+  margin: 0 0 0.35rem;
+  color: var(--color-primary-darker);
+  font-size: 0.95rem;
+}
+
+.notes {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 @media (max-width: 1000px) {
   .columns {
     grid-template-columns: 1fr;

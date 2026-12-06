@@ -1,0 +1,109 @@
+/* Compact soft-red outlined button that fits a table's Actions column. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-danger);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.trigger:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+}
+
+.trigger:focus-visible,
+.cancel:focus-visible,
+.confirm:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.trigger:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.dialog {
+  width: min(440px, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: none;
+  border-top: 4px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text, inherit);
+  box-shadow: var(--shadow-lg);
+  white-space: normal;
+}
+
+.dialog::backdrop {
+  background: rgba(8, 23, 58, 0.45);
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  color: var(--color-primary-darker);
+  font-size: 1.15rem;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.cancel,
+.confirm {
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.cancel {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.cancel:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.confirm {
+  border: 1px solid transparent;
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.confirm:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.cancel:disabled,
+.confirm:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

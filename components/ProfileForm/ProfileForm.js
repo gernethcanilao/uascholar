@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState, useTransition } from 'react';
 import { updateStudentProfile } from '@/app/student/profile/actions';
 import { YEAR_LEVELS, UA_COLLEGES, coursesForCollege } from '@/lib/constants';
-import { formatPersonName, normalizeSuffix, SUFFIX_EXAMPLES } from '@/lib/names';
+import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, SUFFIX_EXAMPLES } from '@/lib/names';
 import SubmitButton from '@/components/SubmitButton/SubmitButton';
 import FormMessage from '@/components/FormMessage/FormMessage';
 import { FieldLabel, FieldError, RequiredLegend, errorProps } from '@/components/FormField/FormField';
@@ -27,6 +27,9 @@ function validate(data) {
   }
   // The College error already covers an empty Program.
   if (errors.college) delete errors.course;
+  if (normalizeMiddleInitial(data.get('middleInitial')) === null) {
+    errors.middleInitial = 'Enter only your middle initial, e.g., D. (or leave it blank).';
+  }
   if (normalizeSuffix(data.get('suffix')) === null) {
     errors.suffix = `Use a suffix such as ${SUFFIX_EXAMPLES}, or leave it blank.`;
   }
@@ -102,6 +105,11 @@ export default function ProfileForm({ email, firstName, lastName, suffix, person
     event.target.value = formatPersonName(event.target.value);
   }
 
+  function formatMiddleInitial(event) {
+    const value = normalizeMiddleInitial(event.target.value);
+    if (value !== null) event.target.value = value;
+  }
+
   function formatSuffix(event) {
     const value = normalizeSuffix(event.target.value);
     if (value !== null) event.target.value = value;
@@ -114,15 +122,22 @@ export default function ProfileForm({ email, firstName, lastName, suffix, person
       <fieldset className={styles.fieldset}>
         <legend>Personal information</legend>
         <div className={styles.grid}>
-          <div>
-            <FieldLabel htmlFor="firstName" required>First Name</FieldLabel>
-            <input id="firstName" name="firstName" defaultValue={v.firstName} onBlur={formatName} placeholder="Enter your first name" autoComplete="given-name" required maxLength={75} {...errorProps('firstName', errors)} />
-            <FieldError id="firstName-error" message={errors.firstName} />
-          </div>
-          <div>
-            <FieldLabel htmlFor="lastName" required>Last Name</FieldLabel>
-            <input id="lastName" name="lastName" defaultValue={v.lastName} onBlur={formatName} placeholder="Enter your last name" autoComplete="family-name" required maxLength={75} {...errorProps('lastName', errors)} />
-            <FieldError id="lastName-error" message={errors.lastName} />
+          <div className={styles.nameRow}>
+            <div>
+              <FieldLabel htmlFor="firstName" required>First Name</FieldLabel>
+              <input id="firstName" name="firstName" defaultValue={v.firstName} onBlur={formatName} placeholder="Enter your first name" autoComplete="given-name" required maxLength={75} {...errorProps('firstName', errors)} />
+              <FieldError id="firstName-error" message={errors.firstName} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="middleInitial">Middle Name (Initial)</FieldLabel>
+              <input id="middleInitial" name="middleInitial" defaultValue={v.middleInitial} onBlur={formatMiddleInitial} placeholder="e.g., D." autoComplete="additional-name" maxLength={10} {...errorProps('middleInitial', errors)} />
+              <FieldError id="middleInitial-error" message={errors.middleInitial} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="lastName" required>Last Name</FieldLabel>
+              <input id="lastName" name="lastName" defaultValue={v.lastName} onBlur={formatName} placeholder="Enter your last name" autoComplete="family-name" required maxLength={75} {...errorProps('lastName', errors)} />
+              <FieldError id="lastName-error" message={errors.lastName} />
+            </div>
           </div>
           <div>
             <FieldLabel htmlFor="suffix">Suffix</FieldLabel>

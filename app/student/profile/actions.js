@@ -6,11 +6,11 @@ import { createClient } from '@/lib/supabase/server';
 import { encryptStudentData, hashStudentNumber } from '@/app/_lib/aes-encryption';
 import { decryptStudentProfile } from '@/lib/profile';
 import { YEAR_LEVELS, UA_COLLEGES, coursesForCollege } from '@/lib/constants';
-import { formatPersonName, normalizeSuffix, composeFullName, SUFFIX_EXAMPLES } from '@/lib/names';
+import { formatPersonName, normalizeSuffix, normalizeMiddleInitial, composeFullName, SUFFIX_EXAMPLES } from '@/lib/names';
 import { toActionError, pickFormValues } from '@/lib/actions';
 import { normalizeStudentNumber, studentNumberKey, DUPLICATE_STUDENT_NUMBER_MESSAGE } from '@/lib/student-number';
 
-const FORM_FIELDS = ['firstName', 'lastName', 'suffix', 'studentNumber', 'phone', 'birthdate', 'address', 'college', 'course', 'yearLevel'];
+const FORM_FIELDS = ['firstName', 'middleInitial', 'lastName', 'suffix', 'studentNumber', 'phone', 'birthdate', 'address', 'college', 'course', 'yearLevel'];
 
 const text = (formData, field) => String(formData.get(field) ?? '').trim();
 
@@ -19,6 +19,7 @@ function readProfileForm(formData) {
   const fieldErrors = {};
   const values = {
     firstName: formatPersonName(formData.get('firstName')),
+    middleInitial: normalizeMiddleInitial(formData.get('middleInitial')),
     lastName: formatPersonName(formData.get('lastName')),
     suffix: normalizeSuffix(formData.get('suffix')),
     studentNumber: normalizeStudentNumber(formData.get('studentNumber')),
@@ -32,6 +33,7 @@ function readProfileForm(formData) {
 
   if (!values.firstName) fieldErrors.firstName = 'First name is required.';
   else if (values.firstName.length > 75) fieldErrors.firstName = 'First name must be 75 characters or less.';
+  if (values.middleInitial === null) fieldErrors.middleInitial = 'Enter only your middle initial, e.g., D. (or leave it blank).';
   if (!values.lastName) fieldErrors.lastName = 'Last name is required.';
   else if (values.lastName.length > 75) fieldErrors.lastName = 'Last name must be 75 characters or less.';
   if (values.suffix === null) fieldErrors.suffix = `Use a suffix such as ${SUFFIX_EXAMPLES}, or leave it blank.`;
@@ -76,9 +78,10 @@ export async function updateStudentProfile(prevState, formData) {
       };
     }
 
-    const { firstName, lastName, suffix } = values;
+    const { firstName, middleInitial, lastName, suffix } = values;
     const personal = {
       firstName,
+      middleInitial,
       lastName,
       suffix,
       studentNumber: values.studentNumber,
@@ -107,7 +110,7 @@ export async function updateStudentProfile(prevState, formData) {
     const { error } = await supabase
       .from('profiles')
       .update({
-        full_name: composeFullName(firstName, lastName, suffix),
+        full_name: composeFullName(firstName, lastName, suffix, middleInitial),
         // Sensitive data is AES-encrypted before it reaches the database.
         personal_data_encrypted: encryptStudentData(personal, profile.id),
         academic_data_encrypted: encryptStudentData(academic, profile.id),

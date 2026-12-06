@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { requireAdmin, canAccessScholarship } from '@/lib/auth';
+import { requireAdmin, canAccessScholarship, canReviewApplications, REVIEW_ONLY_SCHOLARSHIP_ADMIN } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { decryptStudentData, decryptAdminData } from '@/app/_lib/aes-encryption';
 import { decryptStudentProfile } from '@/lib/profile';
@@ -93,7 +93,15 @@ export default async function AdminApplicationReviewPage({ params }) {
               {application.reviewer?.full_name && <> by {application.reviewer.full_name}</>}
             </p>
           )}
-          <ReviewForm applicationId={application.id} currentNotes={reviewNotes} />
+          {canReviewApplications(profile) ? (
+            <ReviewForm applicationId={application.id} currentNotes={reviewNotes} />
+          ) : (
+            <>
+              <p className={styles.reviewOnly}>{REVIEW_ONLY_SCHOLARSHIP_ADMIN}</p>
+              <h3 className={styles.notesHeading}>Review notes</h3>
+              <p className={styles.notes}>{reviewNotes || 'No review notes yet.'}</p>
+            </>
+          )}
         </aside>
       </div>
     </>

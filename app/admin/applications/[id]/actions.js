@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { requireAdmin, canAccessScholarship } from '@/lib/auth';
+import { requireAdmin, canAccessScholarship, canReviewApplications, REVIEW_ONLY_SCHOLARSHIP_ADMIN } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { encryptAdminData } from '@/app/_lib/aes-encryption';
 import { isUuid, readText, readChoice, ValidationError } from '@/lib/validation';
@@ -14,6 +14,8 @@ export async function reviewApplication(prevState, formData) {
   const applicationId = formData.get('applicationId');
 
   try {
+    // General Admins can view applications but never approve or reject them.
+    if (!canReviewApplications(profile)) throw new ValidationError(REVIEW_ONLY_SCHOLARSHIP_ADMIN);
     if (!isUuid(applicationId)) throw new ValidationError('Invalid application.');
     const decision = readChoice(formData, 'decision', DECISIONS, { label: 'decision' });
     const notes = readText(formData, 'notes', { label: 'Review notes', max: 2000 });
